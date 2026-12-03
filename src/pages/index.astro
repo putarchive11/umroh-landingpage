@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import MetaPixel from '../components/MetaPixel.astro';
-import PilihPaketKoin from '../components/PilihPaketKoin.tsx';
 
 const canonical = "https://umrohsendiri.biz.id/";
 
@@ -346,7 +345,50 @@ const WA_BUKTI = "https://wa.me/6287777995846?text=" + encodeURIComponent("Assal
           <span class="palt-line palt-line--r"></span>
         </div>
 
-        <PilihPaketKoin client:visible />
+        <div class="paket-pilih">
+          <div class="paket-tab" role="tablist" aria-label="Pilih paket">
+            <span class="paket-tab-geser" aria-hidden="true"></span>
+            <button type="button" role="tab" id="tab-ebook" aria-controls="panel-ebook" aria-selected="true" data-tab="ebook"><span class="paket-tab-bulat paket-tab-bulat--emas" aria-hidden="true"></span>Ebook + Toolkit</button>
+            <button type="button" role="tab" id="tab-vip" aria-controls="panel-vip" aria-selected="false" tabindex="-1" data-tab="vip"><span class="paket-tab-bulat paket-tab-bulat--hijau" aria-hidden="true"></span>VIP Mutawwif</button>
+          </div>
+
+          <div class="paket-rinci" role="tabpanel" id="panel-ebook" aria-labelledby="tab-ebook" data-panel="ebook">
+            <h3 class="paket-nama">Paket Ebook + Digital Toolkit</h3>
+            <p class="paket-ket">Untuk yang siap merencanakan sendiri</p>
+            <div class="paket-harga">
+              <b data-angka="125000">{HARGA_EBOOK}</b>
+              <span>sekali bayar, seumur hidup</span>
+            </div>
+            <ul class="paket-fitur">
+              <li><span class="paket-cek paket-cek--emas"><i class="ph ph-check" aria-hidden="true"></i></span>Ebook lengkap 13 bab: panduan A–Z umroh mandiri</li>
+              <li><span class="paket-cek paket-cek--emas"><i class="ph ph-check" aria-hidden="true"></i></span>Checklist dokumen &amp; persiapan interaktif</li>
+              <li><span class="paket-cek paket-cek--emas"><i class="ph ph-check" aria-hidden="true"></i></span>Template anggaran &amp; kalkulator biaya</li>
+              <li><span class="paket-cek paket-cek--emas"><i class="ph ph-check" aria-hidden="true"></i></span>Itinerary &amp; rencana perjalanan siap pakai</li>
+              <li><span class="paket-cek paket-cek--emas"><i class="ph ph-check" aria-hidden="true"></i></span>Direktori aplikasi, website &amp; hotel rekomendasi</li>
+              <li><span class="paket-cek paket-cek--emas"><i class="ph ph-check" aria-hidden="true"></i></span>Update informasi &amp; regulasi terbaru</li>
+            </ul>
+            <button class="paket-cta paket-cta--emas" type="button" data-beli><i class="ph ph-qr-code hanya-manual" aria-hidden="true"></i><span class="hanya-manual">Bayar via QRIS</span><i class="ph ph-shopping-bag-open hanya-otomatis" aria-hidden="true"></i><span class="hanya-otomatis">Beli Sekarang</span></button>
+            <p class="paket-note"><i class="ph ph-shield-check" aria-hidden="true"></i><span>Bayar {HARGA_EBOOK}, tanpa biaya tambahan<span class="hanya-otomatis"> · kode aktivasi langsung dikirim ke email</span></span></p>
+          </div>
+
+          <div class="paket-rinci" role="tabpanel" id="panel-vip" aria-labelledby="tab-vip" data-panel="vip" hidden>
+            <h3 class="paket-nama">Paket VIP Mutawwif<span class="paket-lencana">Paling lengkap</span></h3>
+            <p class="paket-ket">Untuk ketenangan maksimal di Tanah Suci</p>
+            <div class="paket-harga">
+              <b>Hubungi Kami</b>
+              <span>disesuaikan kebutuhan</span>
+            </div>
+            <ul class="paket-fitur">
+              <li><span class="paket-cek paket-cek--hijau"><i class="ph ph-check" aria-hidden="true"></i></span>Semua akses ebook lengkap 13 bab + 4 digital toolkit</li>
+              <li><span class="paket-cek paket-cek--hijau"><i class="ph ph-check" aria-hidden="true"></i></span>Penjemputan saat tiba di Arab Saudi</li>
+              <li><span class="paket-cek paket-cek--hijau"><i class="ph ph-check" aria-hidden="true"></i></span>Bimbingan ibadah privat oleh mutawwif berpengalaman</li>
+              <li><span class="paket-cek paket-cek--hijau"><i class="ph ph-check" aria-hidden="true"></i></span>Grup WhatsApp eksklusif sebelum &amp; saat di Saudi</li>
+              <li><span class="paket-cek paket-cek--hijau"><i class="ph ph-check" aria-hidden="true"></i></span>Konsultasi rute &amp; logistik lokal</li>
+            </ul>
+            <a class="paket-cta paket-cta--hijau" href="https://wa.me/6287777995846?text=Assalamu%E2%80%99alaikum%2C%20saya%20tertarik%20dengan%20Paket%20VIP%20Mutawwif.%20Mohon%20info%20layanan%20dan%20harganya." target="_blank" rel="noopener">Ambil Paket VIP Mutawwif <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+            <p class="paket-note"><i class="ph ph-shield-check" aria-hidden="true"></i><span>Harga mengikuti jumlah jamaah dan lama tinggal</span></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -455,6 +497,10 @@ const WA_BUKTI = "https://wa.me/6287777995846?text=" + encodeURIComponent("Assal
   <script>
     import { startMakkahClock } from '../scripts/makkah-time';
     startMakkahClock();
+  </script>
+  <script>
+    import { initPaket } from '../scripts/paket';
+    initPaket();
   </script>
   <script>
     const menuToggle = document.querySelector('.menu-toggle');
