@@ -1,4 +1,4 @@
-// Pemilih paket berbentuk koin 3D (WebGL/three.js).
+// Pemilih paket berbentuk koin 3D polos (WebGL/three.js), tanpa emblem.
 //
 // Dipasang sebagai island Astro dengan client:visible, jadi three.js baru diunduh
 // ketika bagian #paket tergulir ke layar — pemuatan awal halaman tidak terbebani.
@@ -7,11 +7,10 @@
 
 import * as React from 'react';
 import * as THREE from 'three';
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 
 /* ------------------------------------- data paket ------------------------------------- */
 
-interface Logam { rim: string; face: string; emblem: string; glow: string }
+interface Logam { rim: string; face: string; glow: string }
 
 interface Paket {
   id: string;
@@ -27,8 +26,8 @@ interface Paket {
   tombol: string;
 }
 
-const EMAS: Logam  = { rim: '#F4D27A', face: '#8F6A1E', emblem: '#FFF4CF', glow: '#FFC940' };
-const HIJAU: Logam = { rim: '#9FD9BE', face: '#0B5A40', emblem: '#FFF8E7', glow: '#2FB57A' };
+const EMAS: Logam  = { rim: '#F4D27A', face: '#8F6A1E', glow: '#FFC940' };
+const HIJAU: Logam = { rim: '#9FD9BE', face: '#0B5A40', glow: '#2FB57A' };
 
 const WA_VIP =
   'https://wa.me/6287777995846?text=' +
@@ -73,10 +72,6 @@ const PAKET: Paket[] = [
     ],
   },
 ];
-
-// Bintang delapan (khatim) — motif geometri Islam, dipakai sebagai emblem timbul di kedua sisi koin.
-const EMBLEM =
-  'M12 1.2 14.9 7.1 21.3 6.2 18.6 12 21.3 17.8 14.9 16.9 12 22.8 9.1 16.9 2.7 17.8 5.4 12 2.7 6.2 9.1 7.1Z';
 
 /* --------------------------------------- gaya ----------------------------------------- */
 
@@ -170,25 +165,6 @@ function buatLingkungan(renderer: THREE.WebGLRenderer) {
   return target;
 }
 
-/** Mengubah data path SVG jadi emblem 3D bersudut halus, lebar sekitar 1,16 satuan. */
-function geometriEmblem(d: string) {
-  const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d.replace(/"/g, '')}"/></svg>`);
-  const bentuk = data.paths.flatMap((p) => (p as unknown as { toShapes: (ccw?: boolean) => THREE.Shape[] }).toShapes(true));
-  if (!bentuk.length) return null;
-  const kotak = new THREE.Box2();
-  bentuk.forEach((s) => s.getPoints(8).forEach((p) => kotak.expandByPoint(p)));
-  const ukuran = kotak.getSize(new THREE.Vector2());
-  const skala = 1.16 / Math.max(ukuran.x, ukuran.y, 1e-6);
-  const geo = new THREE.ExtrudeGeometry(bentuk, {
-    depth: 0.15 / skala, bevelEnabled: true, bevelThickness: 0.028 / skala, bevelSize: 0.02 / skala,
-    bevelOffset: -0.012 / skala, bevelSegments: 5, curveSegments: 28,
-  });
-  geo.rotateX(Math.PI);
-  geo.scale(skala, skala, skala);
-  geo.center();
-  return geo;
-}
-
 /** Cakram lembut + cincin tipis, jadi cahaya di belakang koin terpilih. */
 function teksturCahaya() {
   const sisi = 512;
@@ -252,12 +228,9 @@ function buatPanggung(mount: HTMLDivElement, logam: Logam[], hidup: Hidup) {
   const geoCincin = simpan(new THREE.LatheGeometry(PROFIL.map(([x, y]) => new THREE.Vector2(x, y)), 128));
   const geoMuka = simpan(new THREE.CylinderGeometry(0.805, 0.805, 0.1, 96));
   const geoAlur = simpan(new THREE.TorusGeometry(0.69, 0.012, 12, 96));
+  const geoAlurDalam = simpan(new THREE.TorusGeometry(0.46, 0.009, 12, 72));
   const geoSentuh = simpan(new THREE.CircleGeometry(1.08, 40));
   const matSentuh = simpan(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-
-  let geoEmblem: THREE.BufferGeometry | null = null;
-  try { geoEmblem = geometriEmblem(EMBLEM); } catch { geoEmblem = null; }
-  if (geoEmblem) simpan(geoEmblem);
 
   const jumlah = logam.length;
   const sudut = (Math.PI * 2) / Math.max(jumlah, 3);
@@ -266,7 +239,6 @@ function buatPanggung(mount: HTMLDivElement, logam: Logam[], hidup: Hidup) {
   const koin = logam.map((l, i) => {
     const matCincin = simpan(new THREE.MeshPhysicalMaterial({ color: l.rim, metalness: 1, roughness: 0.13, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide }));
     const matMuka = simpan(new THREE.MeshPhysicalMaterial({ color: l.face, metalness: 1, roughness: 0.46 }));
-    const matEmblem = simpan(new THREE.MeshPhysicalMaterial({ color: l.emblem, metalness: 0.85, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }));
     const grup = new THREE.Group(), miring = new THREE.Group(), putar = new THREE.Group();
     grup.add(miring); miring.add(putar);
     const cincin = new THREE.Mesh(geoCincin, matCincin); cincin.rotation.x = Math.PI / 2;
@@ -276,17 +248,15 @@ function buatPanggung(mount: HTMLDivElement, logam: Logam[], hidup: Hidup) {
       const alur = new THREE.Mesh(geoAlur, matCincin);
       alur.position.z = sisi * 0.05;
       putar.add(alur);
-      if (!geoEmblem) return;
-      const emblem = new THREE.Mesh(geoEmblem, matEmblem);
-      emblem.position.z = sisi * 0.1;
-      if (sisi < 0) emblem.rotation.y = Math.PI;
-      putar.add(emblem);
+      const alurDalam = new THREE.Mesh(geoAlurDalam, matCincin);
+      alurDalam.position.z = sisi * 0.051;
+      putar.add(alurDalam);
     });
     const sentuh = new THREE.Mesh(geoSentuh, matSentuh);
     sentuh.userData.index = i;
     grup.add(sentuh);
     scene.add(grup);
-    return { grup, miring, putar, sentuh, mats: [matCincin, matMuka, matEmblem], putarAt: -10, sentilAt: -10, hover: 0, glow: new THREE.Color(l.glow) };
+    return { grup, miring, putar, sentuh, mats: [matCincin, matMuka], putarAt: -10, sentilAt: -10, hover: 0, glow: new THREE.Color(l.glow) };
   });
 
   const texCahaya = simpan(teksturCahaya());
