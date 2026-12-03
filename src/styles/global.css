@@ -140,9 +140,6 @@
 
     .palt-check i { display: block; font-size: .75rem; line-height: 1; color: inherit; }
 
-    @media (max-width: 1080px) {
-      .paket-list { max-width: 100%; }
-    }
     @media (max-width: 900px) {
       .palt-inner { padding: 64px 24px 72px; }
       .palt-head { flex-direction: column; gap: 18px; }
@@ -172,83 +169,24 @@
     .palt-line--r { background-image: linear-gradient(90deg, #D4AF5A80 0%, #D4AF5A00 100%); }
 
 
-    /* ===== Komidi putar paket: geser kiri-kanan ===== */
-    .paket-geser { position: relative; z-index: 13; width: 100%; }
-    .paket-rel { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 6px 2px 10px; scrollbar-width: none; -ms-overflow-style: none; }
-    .paket-rel::-webkit-scrollbar { display: none; }
-    .paket-rel:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 24px; }
-
-    .paket { position: relative; flex: 0 0 100%; max-width: 100%; scroll-snap-align: center; text-align: left; }
-
-    .paket-nav { position: absolute; top: 50%; z-index: 20; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); box-shadow: 0 8px 20px #271F1118; color: #14251E; cursor: pointer; transform: translateY(-50%); transition: background-color .2s ease, border-color .2s ease, opacity .2s ease, transform .2s ease; }
-    .paket-nav i { font-size: 20px; }
-    .paket-nav:hover { border-color: var(--gold); background: #FFFDF8; }
-    .paket-nav:active { transform: translateY(-50%) scale(.94); }
-    .paket-nav[disabled] { opacity: .35; cursor: default; }
-    .paket-nav[disabled]:hover { border-color: var(--line); background: var(--white); }
-    .paket-nav--prev { left: -23px; }
-    .paket-nav--next { right: -23px; }
-
-    .paket-titik { display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 18px; }
-    .paket-titik button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: #CFC8BA; cursor: pointer; transition: width .25s ease, background-color .25s ease; }
-    .paket-titik button[aria-current="true"] { width: 26px; background: var(--gold); }
-    .paket-box { position: relative; border: 2px solid var(--line); border-radius: 20px; background: var(--white); transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
-    .paket[data-aktif="true"] .paket-box { border-color: var(--gold); background: #FFFDF8; box-shadow: 0 20px 48px #271F1114; }
-    .paket-pad { padding: 24px 26px; }
-    .paket-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-    .paket-kiri { display: flex; gap: 16px; min-width: 0; }
 
 
-    .paket-nama { margin: 0; color: #14251E; font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.25; }
-    .paket-ket { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-    .paket-harga { flex: 0 0 auto; text-align: right; }
-    .paket-harga-nilai { color: #0B5A40; font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: -.5px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .paket-harga-satuan { margin-top: 4px; color: #8B8F87; font-size: 12px; }
-    .paket-badge { position: absolute; top: 0; right: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; background: var(--gold); border-radius: 999px; box-shadow: 0 6px 14px #D4AF5A3D; color: #062C21; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; white-space: nowrap; transform: translateY(-50%); }
 
-    .paket-isi { display: flex; flex-direction: column; gap: 22px; padding-top: 22px; }
-    .paket-box { display: flex; flex-direction: column; height: 100%; }
-    .paket-pad { display: flex; flex-direction: column; flex: 1 1 auto; }
-    .paket-garis { height: 1px; background: #E6E0D4; }
 
-    .paket-fitur { display: flex; flex-direction: column; gap: 13px; margin: 0; padding: 0; list-style: none; }
-    .paket-fitur li { display: flex; align-items: flex-start; gap: 12px; color: #3C4A42; font-size: 14.5px; line-height: 21px; }
-    .paket-cek { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 999px; background: #0B5A40; color: #FFF8E7; font-size: 11px; }
 
-    .paket-aksi { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
-    .paket-cta { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border: 0; border-radius: 999px; font-family: var(--sans); font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: filter .2s ease, transform .2s ease, background-image .25s ease; }
-    .paket-cta i { font-size: 16px; }
-    .paket-cta--emas { background-image: linear-gradient(-90deg, #E2BD66 0%, var(--gold) 100%); box-shadow: 0 12px 26px #D4AF5A3D; color: #2A1D05; }
-    .paket-cta--emas:hover { filter: brightness(1.06); }
-    .paket-cta--emas:active { transform: scale(.985); }
-    .paket-cta--hijau { background-image: linear-gradient(-90deg, #0F6B4C 0%, #073D2C 100%); box-shadow: 0 12px 24px #073D2C40; color: #FFF8E7; }
-    .paket-cta--hijau:hover { background-image: linear-gradient(-90deg, #0F6B4C 0%, #0F6B4C 100%); }
-    .paket-note { display: flex; align-items: center; justify-content: center; gap: 8px; color: #7A7E73; font-size: 12.5px; line-height: 1.5; text-align: center; }
-    .paket-note i { flex: 0 0 auto; font-size: 14px; }
 
-    @media (min-width: 1100px) {
-      .paket { flex: 0 0 calc(50% - 9px); }
-    }
 
-    @media (max-width: 760px) {
-      .paket-nav--prev { left: 2px; }
-      .paket-nav--next { right: 2px; }
-      .paket-nav { width: 40px; height: 40px; background: #FFFFFFF2; }
-    }
+
+
+
 
     @media (max-width: 700px) {
       .palt-inner { padding: 56px 20px 64px; }
       .palt-heading { font-size: 31px; line-height: 37px; }
-      .paket-pad { padding: 20px 18px; }
-      .paket-row { flex-direction: column; gap: 14px; }
-      .paket-harga { padding-left: 40px; text-align: left; }
-      .paket-harga-nilai { font-size: 27px; }
-      .paket-badge { right: 14px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .pricing-alt, .palt-inner, .paket-box, .paket-nav, .paket-titik button { animation: none !important; transition: none !important; }
-      .paket-rel { scroll-behavior: auto; }
     }
 
     /* ===== Old pricing (cream cards) ===== */

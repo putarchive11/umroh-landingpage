@@ -107,7 +107,11 @@ export function initToko(): void {
   };
 
   // Tombol beli: checkout otomatis bila siap, selain itu QRIS manual.
-  document.querySelectorAll<HTMLElement>('[data-beli]').forEach((el) => el.addEventListener('click', async () => {
+  // Dipasang sebagai delegasi di document, bukan pada tiap tombol, karena tombol
+  // beli di dalam island React baru ada setelah skrip ini jalan.
+  document.addEventListener('click', async (ev) => {
+    if (!(ev.target as HTMLElement | null)?.closest('[data-beli]')) return;
+    {
     const tunggu = new Promise<Toko>((selesai) => setTimeout(() => selesai({ checkout: document.documentElement.classList.contains('checkout-otomatis') }), 2500));
     const t = await Promise.race([toko, tunggu]);
     lacak('InitiateCheckout', { ...dataProduk(), num_items: 1 });
@@ -116,7 +120,7 @@ export function initToko(): void {
     manual.hidden = true;
     bukaDialog(modalBeli);
     form.querySelector<HTMLInputElement>('input[name="nama"]')?.focus();
-  }));
+  }});
 
   modalBeli.querySelectorAll('[data-beli-tutup]').forEach((b) => b.addEventListener('click', () => tutupDialog(modalBeli)));
   modalBeli.addEventListener('click', (e) => { if (e.target === modalBeli) tutupDialog(modalBeli); });
