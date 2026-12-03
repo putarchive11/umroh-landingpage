@@ -1,93 +1,43 @@
-// Komidi putar kartu paket di bagian #paket: digeser kiri-kanan.
+// Tab paket di bagian #paket: Ebook + Toolkit / VIP Mutawwif.
 //
-// Sentuh/trackpad memakai scroll-snap bawaan browser; tombol panah dan titik penanda
-// hanya menggeser posisi scroll, jadi tidak ada state yang bisa melenceng dari tampilan.
+// Kedua panel ada di HTML sejak awal dan hanya disembunyikan dengan atribut hidden,
+// jadi isinya tetap terbaca mesin pencari dan tetap tampil bila JavaScript gagal dimuat.
 // Tombol beli tetap ditangani src/scripts/toko.ts lewat atribut data-beli.
 
 /** Harga dalam rupiah tanpa desimal, mis. 125000 → "Rp125.000". */
 const rupiah = (n: number): string => 'Rp' + Math.round(n).toLocaleString('id-ID');
 
-function initGeser(): void {
-  const wadah = document.querySelector<HTMLElement>('[data-geser]');
-  const rel = wadah?.querySelector<HTMLElement>('.paket-rel');
-  if (!wadah || !rel) return;
+function initTab(): void {
+  const daftar = document.querySelector<HTMLElement>('.paket-tab');
+  if (!daftar) return;
 
-  const kartu = Array.from(rel.querySelectorAll<HTMLElement>('.paket'));
-  const prev = wadah.querySelector<HTMLButtonElement>('[data-geser-prev]');
-  const next = wadah.querySelector<HTMLButtonElement>('[data-geser-next]');
-  const wadahTitik = wadah.querySelector<HTMLElement>('[data-geser-titik]');
-  if (kartu.length < 2) {
-    prev?.remove();
-    next?.remove();
-    wadahTitik?.remove();
-    return;
-  }
+  const tab = Array.from(daftar.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+  const panel = Array.from(document.querySelectorAll<HTMLElement>('[data-panel]'));
+  const geser = daftar.querySelector<HTMLElement>('.paket-tab-geser');
+  if (tab.length < 2) return;
 
-  // Titik penanda dibuat dari jumlah kartu yang benar-benar ada.
-  const titik: HTMLButtonElement[] = kartu.map((k, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', `Tampilkan paket ${i + 1} dari ${kartu.length}`);
-    b.addEventListener('click', () => ke(i));
-    wadahTitik?.appendChild(b);
-    return b;
-  });
-
-  /** Geser sampai kartu ke-i terlihat. */
-  const ke = (i: number): void => {
-    const target = kartu[Math.max(0, Math.min(kartu.length - 1, i))];
-    rel.scrollTo({ left: target.offsetLeft - rel.offsetLeft, behavior: 'smooth' });
-  };
-
-  /** Kartu yang titik tengahnya paling dekat dengan titik tengah jendela geser. */
-  const indeksAktif = (): number => {
-    const tengah = rel.scrollLeft + rel.clientWidth / 2;
-    let terdekat = 0;
-    let jarakTerdekat = Infinity;
-    kartu.forEach((k, i) => {
-      const jarak = Math.abs((k.offsetLeft - rel.offsetLeft) + k.offsetWidth / 2 - tengah);
-      if (jarak < jarakTerdekat) {
-        jarakTerdekat = jarak;
-        terdekat = i;
-      }
+  const pilih = (i: number, pindahFokus = false): void => {
+    const n = ((i % tab.length) + tab.length) % tab.length;
+    tab.forEach((t, k) => {
+      t.setAttribute('aria-selected', String(k === n));
+      t.tabIndex = k === n ? 0 : -1;
     });
-    return terdekat;
+    panel.forEach((p, k) => { p.hidden = k !== n; });
+    if (geser) geser.style.transform = `translateX(${n * 100}%)`;
+    if (pindahFokus) tab[n].focus();
   };
 
-  const segarkan = (): void => {
-    // Bila semua kartu sudah muat tanpa digeser, panah dan titik tidak ada gunanya.
-    const muatSemua = rel.scrollWidth <= rel.clientWidth + 2;
-    wadah.classList.toggle('paket-geser--penuh', muatSemua);
-    if (prev) prev.hidden = muatSemua;
-    if (next) next.hidden = muatSemua;
-    if (wadahTitik) wadahTitik.hidden = muatSemua;
-
-    const aktif = indeksAktif();
-    kartu.forEach((k, i) => k.setAttribute('data-aktif', String(i === aktif)));
-    titik.forEach((t, i) => t.setAttribute('aria-current', String(i === aktif)));
-
-    if (prev) prev.disabled = rel.scrollLeft <= 2;
-    if (next) next.disabled = rel.scrollLeft >= rel.scrollWidth - rel.clientWidth - 2;
-  };
-
-  prev?.addEventListener('click', () => ke(indeksAktif() - 1));
-  next?.addEventListener('click', () => ke(indeksAktif() + 1));
-
-  rel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); ke(indeksAktif() + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); ke(indeksAktif() - 1); }
+  tab.forEach((t, i) => {
+    t.addEventListener('click', () => pilih(i));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); pilih(i + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); pilih(i - 1, true); }
+      if (e.key === 'Home') { e.preventDefault(); pilih(0, true); }
+      if (e.key === 'End') { e.preventDefault(); pilih(tab.length - 1, true); }
+    });
   });
 
-  let tunggu = 0;
-  rel.addEventListener('scroll', () => {
-    cancelAnimationFrame(tunggu);
-    tunggu = requestAnimationFrame(segarkan);
-  }, { passive: true });
-
-  if (typeof ResizeObserver === 'function') new ResizeObserver(segarkan).observe(rel);
-  else addEventListener('resize', segarkan);
-
-  segarkan();
+  pilih(0);
 }
 
 function initHarga(): void {
@@ -102,7 +52,7 @@ function initHarga(): void {
       if (!entri.some((x) => x.isIntersecting)) return;
       pengamat.disconnect();
       const mulai = performance.now();
-      const durasi = 900;
+      const durasi = 800;
       const langkah = (t: number): void => {
         const p = Math.min(1, (t - mulai) / durasi);
         el.textContent = rupiah(akhir * (1 - Math.pow(1 - p, 3)));
@@ -116,6 +66,6 @@ function initHarga(): void {
 }
 
 export function initPaket(): void {
-  initGeser();
+  initTab();
   initHarga();
 }
