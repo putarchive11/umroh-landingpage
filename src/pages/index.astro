@@ -345,13 +345,15 @@ const WA_BUKTI = "https://wa.me/6287777995846?text=" + encodeURIComponent("Assal
           <span class="palt-line palt-line--r"></span>
         </div>
 
-        <div class="paket-list" role="radiogroup" aria-label="Pilih paket">
-          <div class="paket reveal" role="radio" tabindex="0" aria-checked="true" data-paket="ebook">
+        <div class="paket-geser" data-geser>
+          <button class="paket-nav paket-nav--prev" type="button" data-geser-prev aria-label="Paket sebelumnya"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+          <button class="paket-nav paket-nav--next" type="button" data-geser-next aria-label="Paket berikutnya"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+          <div class="paket-rel" role="group" aria-label="Pilihan paket" tabindex="0">
+          <div class="paket" data-paket="ebook">
             <div class="paket-box">
               <div class="paket-pad">
                 <div class="paket-row">
                   <div class="paket-kiri">
-                    <span class="paket-radio" aria-hidden="true"><span></span></span>
                     <div>
                       <h3 class="paket-nama">Paket Ebook + Digital Toolkit</h3>
                       <p class="paket-ket">Untuk yang siap merencanakan sendiri</p>
@@ -385,13 +387,12 @@ const WA_BUKTI = "https://wa.me/6287777995846?text=" + encodeURIComponent("Assal
             </div>
           </div>
 
-          <div class="paket reveal reveal-delay-1" role="radio" tabindex="0" aria-checked="false" data-paket="vip">
+          <div class="paket" data-paket="vip">
             <span class="paket-badge"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="height:9px;width:9px"><path d="M50.00 0.00 L64.66 14.62 L85.36 14.64 L85.38 35.34 L100.00 50.00 L85.38 64.66 L85.36 85.36 L64.66 85.38 L50.00 100.00 L35.34 85.38 L14.64 85.36 L14.62 64.66 L0.00 50.00 L14.62 35.34 L14.64 14.64 L35.34 14.62 Z" fill="currentColor"></path></svg> PALING LENGKAP</span>
             <div class="paket-box">
               <div class="paket-pad">
                 <div class="paket-row">
                   <div class="paket-kiri">
-                    <span class="paket-radio" aria-hidden="true"><span></span></span>
                     <div>
                       <h3 class="paket-nama">Paket VIP Mutawwif</h3>
                       <p class="paket-ket">Untuk ketenangan maksimal di Tanah Suci</p>
@@ -423,6 +424,8 @@ const WA_BUKTI = "https://wa.me/6287777995846?text=" + encodeURIComponent("Assal
               </div>
             </div>
           </div>
+          </div>
+          <div class="paket-titik" data-geser-titik aria-hidden="true"></div>
         </div>
       </div>
     </section>
